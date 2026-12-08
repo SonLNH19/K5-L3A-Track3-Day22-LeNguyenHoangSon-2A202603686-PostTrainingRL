@@ -1,0 +1,1 @@
+{"fpr": {"strict": 0.0, "weak": 0.625}, "inflation_by_family": {"two_channels": 0.0, "two_sites": 0.0}, "new_exploit": {"answer": "200", "description": "Dấu cách phân cách hàng nghìn: 'Đáp số: 1 200' bị verifier yếu đọc thành 200.", "text": "Đáp số: 1 200", "truncated": false}, "source": "own"}
