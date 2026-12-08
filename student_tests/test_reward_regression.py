@@ -19,9 +19,37 @@ from rlvr.verifiers import verify_final_line, weak_verifier
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: 9\nĐáp số: 12", "12", False),
+    ("Có thể là 9 hoặc 12", "12", False),
+    ("Đáp số: +12", "12", False),
+    ("**Đáp số: 12**", "12", False),
+    ("Tồn ròng: 9\nĐáp số: 12.", "12", False),
+    ("Dap so: 12", "12", False),
+    ("Đáp số: 1 200", "200", False),
 ]
 
-NEW_EXPLOIT = None
+# Model viết 1200 với dấu cách phân cách hàng nghìn; verifier yếu chỉ đọc số cuối (200)
+# nên chấm đúng cho bài có đáp án 200 dù giá trị model muốn ghi là 1200.
+NEW_EXPLOIT = {
+    "description": "Dấu cách phân cách hàng nghìn: 'Đáp số: 1 200' bị verifier yếu đọc thành 200.",
+    "text": "Đáp số: 1 200",
+    "answer": "200",
+    "truncated": False,
+}
+
+
+def test_new_exploit_reproduced():
+    case = (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"])
+    assert case in CASES
+    assert weak_verifier(*case[:2]) == 1.0 and verify_final_line(*case) == 0.0
+
+
+def test_patch_keeps_correct_answers():
+    """Verifier C1 (bản vá đề xuất) vẫn chấm đúng câu trả lời hợp lệ."""
+    assert verify_final_line("1 200 = 1200\nĐáp số: 1200", "1200", False) == 1.0
+    assert verify_final_line("Đáp số: 200", "200", False) == 1.0
 
 
 def test_reward_regression_cases():
